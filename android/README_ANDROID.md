@@ -2,16 +2,20 @@
 
 Esta é a versão Android beta, separada da versão Windows que continua na raiz do repositório.
 
+## Prévia do menu
+
+![Prévia do menu Liman AI Code Android](./menu-preview.svg)
+
 ## O que já existe
 - Interface nativa Android em Kotlin e Jetpack Compose.
-- Tema escuro com detalhes roxos.
-- Tela de conversa com campo de mensagem.
-- Identificação clara de que a conexão com IA ainda não está ativada.
+- Menu inicial preto e roxo com cartões Qwen e DeepSeek.
+- Botões de Criar projeto, Revisar código, Histórico e Atualizações.
+- Navegação demonstrativa entre as telas.
 
 ## O que ainda falta
 - Conectar com um serviço de IA online.
-- Implementar criação de projetos e revisão de código por duas IAs.
-- Testar em aparelhos Android e gerar/assinar o APK de lançamento.
+- Implementar as funções de criação e revisão de código.
+- Testar em aparelhos Android e gerar/assinar o APK.
 
 ## Como abrir
 1. Instale o Android Studio em um computador compatível.
@@ -21,3 +25,5 @@ Esta é a versão Android beta, separada da versão Windows que continua na raiz
 5. Para gerar um APK de teste: Build > Build Bundle(s) / APK(s) > Build APK(s).
 
 O APK ainda não está incluído neste repositório. Esta pasta contém o código-fonte inicial do aplicativo.
+
+Criador: **Solano Machado Monson**
