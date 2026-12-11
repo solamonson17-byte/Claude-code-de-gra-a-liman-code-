@@ -2,9 +2,16 @@
 
 Aplicativo desktop que usa modelos de programação gratuitos executados localmente no próprio computador, por meio do Ollama.
 
-## IAs incluídas
+## Modelos locais disponíveis
 - **Qwen2.5-Coder 1.5B Instruct** — IA principal para criar e corrigir código.
 - **DeepSeek-Coder 1.3B** — segunda IA para revisar a resposta da primeira.
+- **CodeGemma 2B** — opção extra de programação (desativada inicialmente).
+- **StarCoder2 3B** — opção extra de programação (desativada inicialmente).
+
+Os modelos extras podem exigir mais memória. Baixe e ative somente um de cada vez se o computador ficar lento.
+
+## Serviços online
+ChatGPT, Gemini e Claude possuem sites próprios, mas o acesso gratuito pelo site não significa que exista uma API gratuita para conectar ao Liman. Nesta versão, eles não estão conectados automaticamente; o aplicativo usa os modelos locais do Ollama.
 
 Os modelos são gratuitos para baixar e executar localmente. Não precisam de chave API nem de conta em serviços de IA. O desempenho depende do computador; modelos pequenos podem errar e responder mais devagar.
 
@@ -20,11 +27,15 @@ Os modelos são gratuitos para baixar e executar localmente. Não precisam de ch
    `ollama pull qwen2.5-coder:1.5b-instruct`
 3. Baixe o modelo revisor:
    `ollama pull deepseek-coder:1.3b`
-4. No GitHub, use **Code > Download ZIP** e extraia a pasta.
-5. Abra o CMD dentro da pasta extraída.
-6. Execute:
+4. (Opcional) Para baixar CodeGemma:
+   `ollama pull codegemma:2b`
+5. (Opcional) Para baixar StarCoder2:
+   `ollama pull starcoder2:3b`
+6. No GitHub, use **Code > Download ZIP** e extraia a pasta.
+7. Abra o CMD dentro da pasta extraída.
+8. Execute:
    `py -m pip install -r requirements.txt`
-7. Inicie o programa:
+9. Inicie o programa:
    `py main.py`
 
 ## Como usar
