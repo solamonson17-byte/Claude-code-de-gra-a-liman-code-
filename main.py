@@ -12,8 +12,8 @@ except ImportError:
 APP_NAME = "Liman AI Code"
 CONFIG_PATH = Path.home() / ".liman_ai_code" / "providers.json"
 DEFAULT_PROVIDERS = [
-    {"name": "Qwen Coder (principal)", "base_url": "http://localhost:11434/v1", "model": "qwen2.5-coder:1.5b-instruct", "enabled": True},
-    {"name": "DeepSeek Coder (revisor)", "base_url": "http://localhost:11434/v1", "model": "deepseek-coder:1.3b", "enabled": True},
+    {"name": "Qwen Coder (principal)", "base_url": "http://localhost:11434/v1", "model": "qwen2.5-coder:1.5b", "enabled": True},
+    {"name": "DeepSeek Coder (revisor)", "base_url": "http://localhost:11434/v1", "model": "deepseek-coder:1.3b", "enabled": False},
     {"name": "CodeGemma 2B (opcional)", "base_url": "http://localhost:11434/v1", "model": "codegemma:2b", "enabled": False},
     {"name": "StarCoder2 3B (opcional)", "base_url": "http://localhost:11434/v1", "model": "starcoder2:3b", "enabled": False},
 ]
@@ -38,8 +38,13 @@ class LimanApp:
                     old_names = {"Gemini", "Groq", "OpenRouter"}
                     if any(p.get("name") in old_names for p in data if isinstance(p, dict)):
                         return [p.copy() for p in DEFAULT_PROVIDERS]
-                    # Mantém as configurações existentes e acrescenta modelos novos.
+                    # Corrige nomes antigos e deixa desativados modelos ainda não baixados.
                     merged = [p.copy() for p in data if isinstance(p, dict)]
+                    for item in merged:
+                        if item.get("model") == "qwen2.5-coder:1.5b-instruct":
+                            item["model"] = "qwen2.5-coder:1.5b"
+                        if item.get("model") == "deepseek-coder:1.3b":
+                            item["enabled"] = False
                     known_models = {p.get("model") for p in merged}
                     for default in DEFAULT_PROVIDERS:
                         if default["model"] not in known_models:
