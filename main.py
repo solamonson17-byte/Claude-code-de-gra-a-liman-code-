@@ -5,20 +5,15 @@ from tkinter import ttk, messagebox
 from pathlib import Path
 
 try:
-    import keyring
     from openai import OpenAI
 except ImportError:
-    keyring = None
     OpenAI = None
 
 APP_NAME = "Liman AI Code"
 CONFIG_PATH = Path.home() / ".liman_ai_code" / "providers.json"
-SERVICE_NAME = "LimanAICode"
-
 DEFAULT_PROVIDERS = [
-    {"name": "Gemini", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "model": "gemini-2.0-flash", "enabled": False},
-    {"name": "Groq", "base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile", "enabled": False},
-    {"name": "OpenRouter", "base_url": "https://openrouter.ai/api/v1", "model": "openrouter/auto", "enabled": False},
+    {"name": "Qwen Coder (principal)", "base_url": "http://localhost:11434/v1", "model": "qwen2.5-coder:1.5b-instruct", "enabled": True},
+    {"name": "DeepSeek Coder (revisor)", "base_url": "http://localhost:11434/v1", "model": "deepseek-coder:1.3b", "enabled": True},
 ]
 
 class LimanApp:
@@ -38,6 +33,9 @@ class LimanApp:
             try:
                 data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
                 if isinstance(data, list):
+                    old_names = {"Gemini", "Groq", "OpenRouter"}
+                    if any(p.get("name") in old_names for p in data if isinstance(p, dict)):
+                        return DEFAULT_PROVIDERS.copy()
                     return data
             except Exception:
                 pass
@@ -99,7 +97,7 @@ class LimanApp:
         tk.Label(self.settings_tab, text="Conecte suas IAs", bg="#101018", fg="white",
                  font=("Segoe UI", 16, "bold")).pack(anchor="w", pady=(8, 4))
         tk.Label(self.settings_tab,
-                 text="Adicione provedores compatíveis com a API da OpenAI. As chaves ficam no Gerenciador de Credenciais do Windows.",
+                 text="IAs locais e gratuitas pelo Ollama. Não precisa de chave API nem cadastro. Instale o Ollama e baixe os modelos indicados no README.",
                  bg="#101018", fg="#aaa2b8", wraplength=900, justify="left").pack(anchor="w", pady=(0, 12))
         self.provider_rows = []
         for index, provider in enumerate(self.providers):
@@ -117,14 +115,9 @@ class LimanApp:
                 entry.insert(0, provider.get(key, ""))
                 entry.grid(row=1, column=col, padx=5, pady=(4, 0), sticky="ew")
                 entries[key] = entry
-            key_entry = tk.Entry(card, width=28, show="•", bg="#292638", fg="white",
-                                 insertbackground="white", relief="flat")
-            key_entry.grid(row=1, column=4, padx=5, pady=(4, 0), sticky="ew")
-            tk.Label(card, text="Chave API (deixe vazio para manter a salva)", bg="#1b1a27",
-                     fg="#c7a6ff").grid(row=0, column=4, sticky="w", padx=5)
             card.grid_columnconfigure(2, weight=2)
             card.grid_columnconfigure(3, weight=1)
-            self.provider_rows.append((enabled, entries, key_entry))
+            self.provider_rows.append((enabled, entries))
 
         bottom = tk.Frame(self.settings_tab, bg="#101018")
         bottom.pack(fill="x", pady=12)
@@ -132,28 +125,22 @@ class LimanApp:
         ttk.Button(bottom, text="Adicionar provedor", command=self.add_provider).pack(side="left", padx=8)
 
     def add_provider(self):
-        self.providers.append({"name": "Novo provedor", "base_url": "https://api.example.com/v1",
-                               "model": "modelo", "enabled": False})
+        self.providers.append({"name": "Novo modelo local", "base_url": "http://localhost:11434/v1",
+                               "model": "nome-do-modelo", "enabled": False})
         for child in self.settings_tab.winfo_children():
             child.destroy()
         self.build_settings_tab()
 
     def save_providers(self):
-        if keyring is None:
-            messagebox.showerror("Dependência ausente", "Execute: py -m pip install -r requirements.txt")
-            return
         updated = []
-        for enabled, entries, key_entry in self.provider_rows:
+        for enabled, entries in self.provider_rows:
             item = {key: entry.get().strip() for key, entry in entries.items()}
             item["enabled"] = enabled.get()
-            api_key = key_entry.get().strip()
-            if api_key:
-                keyring.set_password(SERVICE_NAME, item["name"], api_key)
             updated.append(item)
         self.providers = updated
         self.save_config()
         self.status.config(text="Provedores salvos", fg="#a8e6b0")
-        messagebox.showinfo("Salvo", "Configurações salvas. As chaves ficam no Gerenciador de Credenciais do Windows.")
+        messagebox.showinfo("Salvo", "Modelos locais salvos. Nenhuma chave API é necessária.")
 
     def write_output(self, text, clear=False):
         self.output.configure(state="normal")
@@ -175,7 +162,7 @@ class LimanApp:
         if not prompt or prompt.startswith("Descreva seu projeto"):
             messagebox.showwarning("Falta a descrição", "Escreva o que deseja criar primeiro.")
             return
-        if OpenAI is None or keyring is None:
+        if OpenAI is None:
             messagebox.showerror("Instale os requisitos", "Execute: py -m pip install -r requirements.txt")
             return
         active = [p for p in self.providers if p.get("enabled")]
@@ -195,10 +182,7 @@ class LimanApp:
         used = None
         for provider in providers:
             try:
-                api_key = keyring.get_password(SERVICE_NAME, provider["name"])
-                if not api_key:
-                    raise RuntimeError("Chave API não cadastrada.")
-                client = OpenAI(api_key=api_key, base_url=provider["base_url"])
+                client = OpenAI(api_key="ollama", base_url=provider["base_url"])
                 response = client.chat.completions.create(
                     model=provider["model"],
                     messages=[
@@ -221,10 +205,7 @@ class LimanApp:
             if reviewer["name"] == used:
                 continue
             try:
-                api_key = keyring.get_password(SERVICE_NAME, reviewer["name"])
-                if not api_key:
-                    continue
-                client = OpenAI(api_key=api_key, base_url=reviewer["base_url"])
+                client = OpenAI(api_key="ollama", base_url=reviewer["base_url"])
                 response = client.chat.completions.create(
                     model=reviewer["model"],
                     messages=[
