@@ -14,6 +14,8 @@ CONFIG_PATH = Path.home() / ".liman_ai_code" / "providers.json"
 DEFAULT_PROVIDERS = [
     {"name": "Qwen Coder (principal)", "base_url": "http://localhost:11434/v1", "model": "qwen2.5-coder:1.5b-instruct", "enabled": True},
     {"name": "DeepSeek Coder (revisor)", "base_url": "http://localhost:11434/v1", "model": "deepseek-coder:1.3b", "enabled": True},
+    {"name": "CodeGemma 2B (opcional)", "base_url": "http://localhost:11434/v1", "model": "codegemma:2b", "enabled": False},
+    {"name": "StarCoder2 3B (opcional)", "base_url": "http://localhost:11434/v1", "model": "starcoder2:3b", "enabled": False},
 ]
 
 class LimanApp:
@@ -35,8 +37,14 @@ class LimanApp:
                 if isinstance(data, list):
                     old_names = {"Gemini", "Groq", "OpenRouter"}
                     if any(p.get("name") in old_names for p in data if isinstance(p, dict)):
-                        return DEFAULT_PROVIDERS.copy()
-                    return data
+                        return [p.copy() for p in DEFAULT_PROVIDERS]
+                    # Mantém as configurações existentes e acrescenta modelos novos.
+                    merged = [p.copy() for p in data if isinstance(p, dict)]
+                    known_models = {p.get("model") for p in merged}
+                    for default in DEFAULT_PROVIDERS:
+                        if default["model"] not in known_models:
+                            merged.append(default.copy())
+                    return merged
             except Exception:
                 pass
         return DEFAULT_PROVIDERS.copy()
@@ -97,8 +105,12 @@ class LimanApp:
         tk.Label(self.settings_tab, text="Conecte suas IAs", bg="#101018", fg="white",
                  font=("Segoe UI", 16, "bold")).pack(anchor="w", pady=(8, 4))
         tk.Label(self.settings_tab,
-                 text="IAs locais e gratuitas pelo Ollama. Não precisa de chave API nem cadastro. Instale o Ollama e baixe os modelos indicados no README.",
-                 bg="#101018", fg="#aaa2b8", wraplength=900, justify="left").pack(anchor="w", pady=(0, 12))
+                 text="Modelos locais gratuitos pelo Ollama. Não precisam de chave API. Ative apenas os modelos que você já baixou. Com 8 GB de RAM, mantenha poucos modelos ativos.",
+                 bg="#101018", fg="#aaa2b8", wraplength=900, justify="left").pack(anchor="w", pady=(0, 8))
+        tk.Label(self.settings_tab,
+                 text="CATÁLOGO DE SERVIÇOS ONLINE\nChatGPT, Gemini e Claude: as versões gratuitas dos sites não fornecem, por si só, uma API gratuita para este aplicativo. Por isso, não aparecem como provedores automáticos. O Liman usa modelos locais nesta versão.",
+                 bg="#211b30", fg="#e4d8f5", wraplength=900, justify="left",
+                 padx=12, pady=10).pack(anchor="w", fill="x", pady=(0, 12))
         self.provider_rows = []
         for index, provider in enumerate(self.providers):
             card = tk.Frame(self.settings_tab, bg="#1b1a27", padx=12, pady=10)
