@@ -56,3 +56,9 @@ Os modelos são gratuitos para baixar e executar localmente. Não precisam de ch
 - Melhorar o editor e permitir salvar arquivos gerados.
 - Adicionar testes e validação do código.
 - Preparar instalador .exe.
+
+## Créditos
+Criador: **Solano Machado Monson**
+
+## Aviso
+O Liman AI Code ainda está em desenvolvimento e pode apresentar erros. Após alguns dias ou meses, serão lançadas atualizações para corrigir problemas e trazer versões melhores.
