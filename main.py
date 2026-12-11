@@ -13,7 +13,7 @@ APP_NAME = "Liman AI Code"
 CONFIG_PATH = Path.home() / ".liman_ai_code" / "providers.json"
 DEFAULT_PROVIDERS = [
     {"name": "Qwen Coder (principal)", "base_url": "http://localhost:11434/v1", "model": "qwen2.5-coder:1.5b", "enabled": True},
-    {"name": "DeepSeek Coder (revisor)", "base_url": "http://localhost:11434/v1", "model": "deepseek-coder:1.3b", "enabled": False},
+    {"name": "DeepSeek Coder (revisor)", "base_url": "http://localhost:11434/v1", "model": "deepseek-coder:1.3b", "enabled": True},
     {"name": "CodeGemma 2B (opcional)", "base_url": "http://localhost:11434/v1", "model": "codegemma:2b", "enabled": False},
     {"name": "StarCoder2 3B (opcional)", "base_url": "http://localhost:11434/v1", "model": "starcoder2:3b", "enabled": False},
 ]
@@ -44,7 +44,7 @@ class LimanApp:
                         if item.get("model") == "qwen2.5-coder:1.5b-instruct":
                             item["model"] = "qwen2.5-coder:1.5b"
                         if item.get("model") == "deepseek-coder:1.3b":
-                            item["enabled"] = False
+                            item["enabled"] = True
                     known_models = {p.get("model") for p in merged}
                     for default in DEFAULT_PROVIDERS:
                         if default["model"] not in known_models:
