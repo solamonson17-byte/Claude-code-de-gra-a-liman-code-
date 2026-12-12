@@ -1,0 +1,55 @@
+name: Build Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "main.py"
+      - "requirements.txt"
+      - "assets/**"
+      - "installer/**"
+      - ".github/workflows/windows-installer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pillow cairosvg
+
+      - name: Criar ícone do Windows com a marca do Android
+        shell: pwsh
+        run: |
+          python -c "import cairosvg; cairosvg.svg2png(url='assets/liman-logo.svg', write_to='assets/LimanCode.png', output_width=512, output_height=512)"
+          python -c "from PIL import Image; im=Image.open('assets/LimanCode.png').convert('RGBA'); im.save('assets/LimanCode.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+
+      - name: Empacotar aplicativo
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name "Liman Code" --icon "assets/LimanCode.ico" --collect-all openai main.py
+
+      - name: Instalar Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Criar instalador
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\LimanCode.iss'
+
+      - name: Publicar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: LimanCode-Setup-Windows
+          path: installer/output/LimanCode-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
