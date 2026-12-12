@@ -12,7 +12,7 @@ DefaultDirName={autopf}\Liman Code
 DefaultGroupName=Liman Code
 OutputDir=output
 OutputBaseFilename=LimanCode-Setup
-SetupIconFile=assets\LimanCode.ico
+SetupIconFile=..\assets\LimanCode.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=admin
@@ -25,7 +25,7 @@ SolidCompression=yes
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Files]
-Source: "dist\Liman Code.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\Liman Code.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Liman Code"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"
