@@ -28,13 +28,12 @@ jobs:
       - name: Instalar dependências
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller pillow cairosvg
+          pip install -r requirements.txt pyinstaller pillow
 
-      - name: Criar ícone do Windows com a marca do Android
+      - name: Criar ícone do Windows no estilo do aplicativo Android
         shell: pwsh
         run: |
-          python -c "import cairosvg; cairosvg.svg2png(url='assets/liman-logo.svg', write_to='assets/LimanCode.png', output_width=512, output_height=512)"
-          python -c "from PIL import Image; im=Image.open('assets/LimanCode.png').convert('RGBA'); im.save('assets/LimanCode.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+          python -c "from PIL import Image, ImageDraw; im=Image.new('RGBA',(512,512),'#09090F'); d=ImageDraw.Draw(im); d.polygon([(128,95),(190,95),(190,266),(285,266),(338,360),(128,360)],fill='#7950E8'); d.polygon([(275,95),(423,95),(382,157),(310,157),(260,228),(310,295),(382,295),(423,360),(275,360),(184,228)],fill='#FFF8F2'); im.save('assets/LimanCode.png'); im.save('assets/LimanCode.ico',sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
 
       - name: Empacotar aplicativo
         run: pyinstaller --noconfirm --clean --onefile --windowed --name "Liman Code" --icon "assets/LimanCode.ico" --collect-all openai main.py
